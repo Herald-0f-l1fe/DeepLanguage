@@ -105,9 +105,9 @@ int delete_scope(stack_t* stack)
     stack_pop(stack, &delete_scope);
     for (int i = 0; (i < MAX_VAR_NUM) && delete_scope[i] != NULL; i++)
     {
-        free(delete_scope[i]);
+        //free(delete_scope[i]);
     }
-    free(delete_scope);
+    //free(delete_scope);
     return LANG_OK;
 }
 

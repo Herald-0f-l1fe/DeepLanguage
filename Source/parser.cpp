@@ -33,13 +33,13 @@ node_t* GetProg(ast_tree* pars)
         if (cur_tok->type == TYPE_OP && cur_tok->value.op == DEF)
         {
             node = GetFunc(pars);
-            printf(YELLOW "GetFunc = %p\n" RESET, node);
+            printf(YELLOW "GetFunc in GetProg = %p\n" RESET, node);
         }
 
         else
         {
             node = GetStat(pars);
-            printf(YELLOW "GetStat = %p\n" RESET, node);
+            printf(YELLOW "GetStat in GetProg= %p\n" RESET, node);
         }
 
         if (node == NULL)
@@ -74,9 +74,9 @@ node_t* GetFunc(ast_tree* pars)
     new_scope(pars->stack);
 
     node_t* params = GetPar(pars);
-    printf(YELLOW "GetPar = %p\n" RESET, params);
+    printf(YELLOW "GetPar in GetFunc = %p\n" RESET, params);
     node_t* body = GetBody(pars);
-    printf(YELLOW "GetBody = %p\n" RESET, body);
+    printf(YELLOW "GetBody in GetFunc = %p\n" RESET, body);
     delete_scope(pars->stack);
     
     op_def->left = first_link;
@@ -111,23 +111,23 @@ node_t* GetStat(ast_tree* pars)
     if (is_op_tok(cur_tok, IF))
     {
         root = GetIf(pars);
-        printf(YELLOW "GetIF = %p\n" RESET, root);
+        printf(YELLOW "GetIF in GetStat = %p\n" RESET, root);
         
     }
     else if (is_op_tok(cur_tok, WHILE))
     {
         root = GetWhile(pars);
-        printf(YELLOW "GetWhile = %p\n" RESET, root);
+        printf(YELLOW "GetWhile in GetStat = %p\n" RESET, root);
     }
     else if (is_op_tok(cur_tok, RETURN))
     {
         root = GetReturn(pars);
-        printf(YELLOW "GetReturn = %p\n" RESET, root);
+        printf(YELLOW "GetReturn in GetStat = %p\n" RESET, root);
     }
     else if (is_op_tok(cur_tok, INIT))
     {
         root = GetVarInit(pars);
-        printf(YELLOW "GetVarInit = %p\n" RESET, root);
+        printf(YELLOW "GetVarInit in GetStat = %p\n" RESET, root);
     }
     else if (cur_tok->type == TYPE_FUNC)
     {
@@ -143,13 +143,13 @@ node_t* GetStat(ast_tree* pars)
     else if (cur_tok->type == TYPE_VAR) 
     {
         root = GetVarAct(pars);
-        printf(YELLOW "GetVarAct = %p\n" RESET, root);
+        printf(YELLOW "GetVarAct in GetStat = %p\n" RESET, root);
     }
  
     else
     {
         root = GetExpres(pars);
-        printf(YELLOW "GetExpres = %p\n" RESET, root);
+        printf(YELLOW "GetExpres in GetStat = %p\n" RESET, root);
         syntax(is_op_tok(cur_tok, SEMICOLON))
         node_t* semicolon = cur_tok;
         semicolon->left = root;
@@ -171,12 +171,11 @@ node_t* GetBody(ast_tree* pars)
     node_t* node = NULL;
 
     new_scope(pars->stack);
-    printf("Before GetStat\n");
-    while(!is_op_tok(cur_tok, RBRACE))
+    while(!(is_op_tok(cur_tok, RBRACE)))
     {
         printf("start while\n");
         node = GetStat(pars);
-        printf(YELLOW "GetStat = %p" RESET, node);
+        printf(YELLOW "GetStat in GetBody = %p\n" RESET, node);
         if (node == NULL)
         {
             delete_scope(pars->stack);
@@ -201,22 +200,22 @@ node_t* GetIf(ast_tree* pars)
 {
     node_t* else_node = NULL;
     node_t* else_body = NULL;
-    printf("BEFORE CHECK IF\n");
     
     syntax(is_op_tok(cur_tok, IF))
 
-    printf("AFTER CHECK IF\n");
 
     node_t* root = cur_tok;
 
     pars->pos++;
     syntax(is_op_tok(cur_tok, LPAREN))
-    printf("AFTER CHECK LPAREN\n");
     pars->pos++;
     node_t* cond = GetExpres(pars);
+    printf(YELLOW "GetExpres in GetIf = %p\n" RESET, cond);
     syntax(is_op_tok(cur_tok, RPAREN))
+    pars->pos++;
     root->left = cond;
     node_t* body = GetBody(pars);
+    printf(YELLOW "GetBody in GetIf = %p\n" RESET, body);
     if (is_op_tok(cur_tok, ELSE))
     {
         else_node = cur_tok;
@@ -248,11 +247,12 @@ node_t* GetWhile(ast_tree* pars)
     syntax(is_op_tok(cur_tok, LPAREN))
     pars->pos++;
     node_t* cond = GetExpres(pars);
+    printf(YELLOW "GetExpres in GetWhile = %p\n" RESET, cond);
     syntax(is_op_tok(cur_tok, RPAREN))
     pars->pos++;
     
     node_t* body = GetBody(pars);
-
+    printf(YELLOW "GetBody in GetWhile = %p\n" RESET, body);
     root->left = cond;
     root->right = body;
 
@@ -274,6 +274,7 @@ node_t* GetVarInit(ast_tree* pars)
     node_t* eq = cur_tok;
     pars->pos++;
     node_t* expr = GetExpres(pars);
+    printf(YELLOW "GetExpres in GetVarInit = %p\n" RESET, expr);
     syntax(is_op_tok(cur_tok, SEMICOLON))
     node_t* link = cur_tok;             
     pars->pos++;
@@ -297,7 +298,9 @@ node_t* GetVarAct(ast_tree* pars)
         pars->pos++;
 
         node_t* value = GetExpres(pars);
-        syntax(is_op_tok(cur_tok, SEMICOLON))
+        printf(YELLOW "GetExpres in GetVarAct = %p\n" RESET, value);
+        //syntax(is_op_tok(cur_tok, SEMICOLON))
+        printf("AFTER SYNTAX\n");
         node_t* link = cur_tok;
         pars->pos++;
 
@@ -313,12 +316,14 @@ node_t* GetVarAct(ast_tree* pars)
 node_t* GetExpres(ast_tree* pars)
 {
     node_t* root = GetAnd(pars);
+    printf(YELLOW "GetAnd in GetExpres = %p\n" RESET, root);
     while (is_op_tok(cur_tok, OR))
     {
         printf(BLUE "IN WHILE\n" RESET);
         node_t* or_node = cur_tok;
         pars->pos++;
         node_t* and_node = GetAnd(pars);
+        printf(YELLOW "Another GetAnd in GetExpres = %p\n" RESET, and_node);
         or_node->right = and_node;
         
         or_node->left = root;
@@ -330,12 +335,13 @@ node_t* GetExpres(ast_tree* pars)
 node_t* GetAnd(ast_tree* pars)
 {
     node_t* root = GetEq(pars);
+    printf(YELLOW "GetEq in GetAnd = %p\n" RESET, root);
     while(is_op_tok(cur_tok, AND))
     {
         node_t* and_node = cur_tok;
         pars->pos++;
         node_t* new_and = GetEq(pars);
-
+        printf(YELLOW "Another GetEq in GetAnd = %p\n" RESET, new_and);
         and_node->right = new_and;
         and_node->left = root;
         
@@ -348,12 +354,13 @@ node_t* GetAnd(ast_tree* pars)
 node_t* GetEq(ast_tree* pars)
 {
     node_t* root = GetComp(pars);
+    printf(YELLOW "GetComp in GetEq = %p\n" RESET, root);
     while((is_op_tok(cur_tok, EQEQ)) || (is_op_tok(cur_tok, NEQ)))
     {
         node_t* eq_node = cur_tok;
         pars->pos++;
         node_t* new_comp = GetComp(pars);
-
+        printf(YELLOW "Another GetComp in GetEq = %p\n" RESET, new_comp);
         eq_node->right = new_comp;
         eq_node->left = root;
         root = eq_node;
@@ -365,13 +372,14 @@ node_t* GetEq(ast_tree* pars)
 node_t* GetComp(ast_tree* pars)
 {
     node_t* root = GetAddSub(pars);
+    printf(YELLOW "GetAddSub in GetComp = %p\n" RESET, root);
     while(cur_tok->type == TYPE_OP && (cur_tok->value.op == MORE || cur_tok->value.op == LESS))
     {
         node_t* comp_node = cur_tok;
         pars->pos++;
 
         node_t* new_addsub = GetAddSub(pars);
-
+        printf(YELLOW "Another GetAddSub in GetComp = %p\n" RESET, new_addsub);
         comp_node->right = new_addsub;
         comp_node->left = root;
         root = comp_node;
@@ -382,12 +390,14 @@ node_t* GetComp(ast_tree* pars)
 node_t* GetAddSub(ast_tree* pars)
 {
     node_t* root = GetMulDiv(pars);
+    printf(YELLOW "Another GetMulDiv in GetAddSub = %p\n" RESET, root);
     while ((is_op_tok(cur_tok, ADD)) || (is_op_tok(cur_tok, SUB)))
     {
         node_t* addsub_node = cur_tok;
         pars->pos++;
 
         node_t* new_mul_div = GetMulDiv(pars);
+        printf(YELLOW "Another GatMulDiv in GetAddSub = %p\n" RESET, new_mul_div);
 
         addsub_node->right = new_mul_div;
         addsub_node->left = root;
@@ -400,12 +410,14 @@ node_t* GetAddSub(ast_tree* pars)
 node_t* GetMulDiv(ast_tree* pars)
 {
     node_t* root = GetSign(pars);
+    printf(YELLOW "GetSign in GetMulDiv = %p\n" RESET, root);
     while (is_op_tok(cur_tok, MUL) | is_op_tok(cur_tok, DIV))
     {
         node_t* mul_div_node = cur_tok;
         pars->pos++;
 
         node_t* val = GetSign(pars);
+        printf(YELLOW "Another GetSign in GetMulDiv = %p\n" RESET, val);
 
         mul_div_node->right = val;
         mul_div_node->left = root;
@@ -417,6 +429,7 @@ node_t* GetMulDiv(ast_tree* pars)
 
 node_t* GetSign(ast_tree* pars)
 {
+    node_t* ret = NULL;
     if (is_op_tok(cur_tok, SUB))
     {
         node_t* sub_node = cur_tok;
@@ -424,18 +437,21 @@ node_t* GetSign(ast_tree* pars)
 
         node_t* val = GetVal(pars);
         sub_node->left = val;
+        printf("return sub_node %p\n", sub_node);
         return sub_node;
     }
-    
     else if (is_op_tok(cur_tok, ADD))
     {
         pars->pos++;
-        return GetVal(pars);
+        ret = GetVal(pars);
+        printf(YELLOW "GetVal in GetSign = %p\n" RESET, ret);
     } 
     else
-        return GetBracket(pars);
-
-    return NULL;
+    {
+        ret = GetBracket(pars);
+        printf(YELLOW "GetBracket in GetSign = %p\n" RESET, ret);
+    }
+    return ret;
 }
 
 node_t* GetVal(ast_tree* pars)
@@ -465,6 +481,7 @@ node_t* GetVal(ast_tree* pars)
     {
         pars->pos++;
         root = GetExpres(pars);
+        printf(YELLOW "GetExpres in GetVal = %p\n" RESET, root);
         syntax(is_op_tok(cur_tok, RPAREN))
         pars->pos++;
     }
@@ -474,9 +491,16 @@ node_t* GetVal(ast_tree* pars)
         pars->pos++;
 
         node_t* new_val_node = GetVal(pars);
+        printf(YELLOW "GetVal in GetVal = %p\n" RESET, new_val_node);
         addsub_node->right = new_val_node;
         root = addsub_node;
     }
+
+    else if (cur_tok->type == TYPE_FUNC)
+    {
+        root = GetCall(pars);
+    }
+
     else
         printf(RED "SYNTAX ERROR\n" RESET);
 
@@ -491,12 +515,17 @@ node_t* GetBracket(ast_tree* pars)
     {
         pars->pos++;
         root = GetExpres(pars);
+        printf(YELLOW "GetExpres in GetBracket = %p\n" RESET, root);
         syntax(is_op_tok(cur_tok, RPAREN))
         pars->pos++;
         return root;
     }
-    else 
-        return GetVal(pars);
+    else
+    { 
+        root = GetVal(pars);
+        printf(YELLOW "GetVal in GetBracket = %p\n" RESET, root);
+        return root;
+    }
 }
 
 node_t* new_link()
